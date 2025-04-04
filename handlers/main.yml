@@ -1,0 +1,11 @@
+---
+# handlers file for wit.unbound
+
+- name: Systemctl daemon-reload
+  ansible.builtin.systemd:
+    daemon_reload: yes
+
+- name: Restart unbound
+  ansible.builtin.service:
+    name: unbound
+    state: restarted

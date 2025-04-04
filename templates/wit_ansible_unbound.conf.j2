@@ -1,0 +1,53 @@
+{{ ansible_managed | comment }}
+# https://nlnetlabs.nl/documentation/unbound/unbound.conf/
+
+server:
+    verbosity: {{ unbound_verbosity }}
+    num-threads: {{ unbound_threads }}
+    interface: {{ unbound_interface }}
+    port: {{ unbound_port }}
+    so-rcvbuf: {{ unbound_so_rcvbuf }}
+    so-sndbuf: {{ unbound_so_sndbuf }}
+    msg-cache-size: {{ unbound_msg_cache_size }}
+    rrset-cache-size: {{ unbound_rrset_cache_size }}
+    infra-host-ttl: {{ unbound_infra_host_ttl }}
+    do-ip4: {{ unbound_do_ip4 }}
+    do-ip6: {{ unbound_do_ip6 }}
+    do-udp: {{ unbound_do_udp }}
+    do-tcp: {{ unbound_do_tcp }}
+
+### CONFIGURABLE later
+    access-control: 127.0.0.0/8 allow  # (allow queries from the local host)
+    access-control: 192.168.2.0/24 allow
+
+    local-zone: "home" static
+    local-zone: "wit" static
+
+    {% for domain in unbound_local_data -%}
+        local-data: "{{ domain }} IN A {{ unbound_local_data[domain].ipv4_address }}"
+        local-data-ptr: "{{ unbound_local_data[domain].ipv4_address }} {{ domain }}"
+    {% endfor %}
+
+
+chroot: "{{ unbound_chroot }}"
+    username: "{{ unbound_username }}"
+    directory: "{{ unbound_directory }}"
+    logfile: "{{ unbound_logfile }}"
+    use-syslog: {{ unbound_use_syslog }}
+    hide-version: {{ unbound_hide_version }}
+
+remote-control:
+    control-enable: {{ unbound_control_enable }}
+    control-interface: {{ unbound_control_interface }}
+#    control-interface: ::1  #make configurable
+    control-port: {{ unbound_control_port }}
+
+### CONFIGURABLE later
+
+#    domain-insecure: "router.wit"
+#stub-zone:
+
+forward-zone:
+    name: "."
+    forward-addr: 1.1.1.1
+    forward-addr: 8.8.8.8
