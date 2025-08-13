@@ -62,6 +62,7 @@
     name: systemd-resolved
     state: stopped
     enabled: false
+  when: ansible_service_mgr == 'systemd'
 
 - name: remove systemd-resolved for Ubuntu
   apt:

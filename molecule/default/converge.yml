@@ -1,7 +1,16 @@
 ---
 - name: Converge
   hosts: all
+  vars:
+    common_skip_dns_check: true
+    hostname: converge_test_host
+    ansible_managed: "Managed by Ansible — edits may be overwritten"
+    wit_devmode: false # set for debugging, not required in tests
+    # Provide a sample A record that should be resolvable locally by Unbound
+    unbound_local_data:
+      unittest.home:
+        ipv4_address: 10.1.2.3
   tasks:
-    - name: "Include wit."
+    - name: "Include role under test"
       include_role:
-        name: "wit."
+        name: "{{ role_name | default('wit.unbound') }}"

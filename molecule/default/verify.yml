@@ -1,10 +1,19 @@
 ---
-# This is an example playbook to execute Ansible tests.
-
 - name: Verify
   hosts: all
   gather_facts: false
   tasks:
-  - name: Example assertion
-    assert:
-      that: true
+    - name: Wait for Unbound to answer locally
+      ansible.builtin.command: "dig +short @127.0.0.1 unittest.home A"
+      register: dig_out
+      changed_when: false
+      retries: 10
+      delay: 2
+      until: dig_out.rc == 0 and '10.1.2.3' in dig_out.stdout.split()
+
+    - name: Assert unittest.home resolves to expected IP
+      ansible.builtin.assert:
+        that:
+          - "'10.1.2.3' in dig_out.stdout.split()"
+        fail_msg: "unittest.home did not resolve to 10.1.2.3"
+        success_msg: "unittest.home resolved correctly"

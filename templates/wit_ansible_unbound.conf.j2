@@ -23,13 +23,15 @@ server:
     local-zone: "home" static
     local-zone: "wit" static
 
+    {% if unbound_local_data is defined and unbound_local_data %}
     {% for domain in unbound_local_data -%}
         local-data: "{{ domain }} IN A {{ unbound_local_data[domain].ipv4_address }}"
         local-data-ptr: "{{ unbound_local_data[domain].ipv4_address }} {{ domain }}"
     {% endfor %}
+    {% endif %}
 
 
-chroot: "{{ unbound_chroot }}"
+    chroot: "{{ unbound_chroot }}"
     username: "{{ unbound_username }}"
     directory: "{{ unbound_directory }}"
     logfile: "{{ unbound_logfile }}"
