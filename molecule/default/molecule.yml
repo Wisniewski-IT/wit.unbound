@@ -7,8 +7,19 @@ dependency:
 driver:
   name: docker
 platforms:
-  - name: instance
+  - name: instance-ubuntu-22.04
     image: geerlingguy/docker-ubuntu2204-ansible:latest
+    pre_build_image: true
+    command: "/bin/sleep infinity"
+    user: root
+    privileged: true
+    tmpfs:
+      - /tmp
+      - /run
+      - /run/lock
+      - /var/tmp
+  - name: instance-ubuntu-24.04
+    image: geerlingguy/docker-ubuntu2404-ansible:latest
     pre_build_image: true
     command: "/bin/sleep infinity"
     user: root
