@@ -60,7 +60,7 @@
     cmd: unbound-control-setup -d /etc/unbound
   args:
     creates: /etc/unbound/unbound_server.key
-  when: (unbound_control_enable | default('yes')) | string == 'yes'
+  when: (unbound_control_enable | default(true)) | bool
 
 - name: create and check unbound configuration file
   ansible.builtin.template:
@@ -73,12 +73,19 @@
   notify:
     - Restart unbound
 
+- name: Gather service facts
+  ansible.builtin.service_facts:
+  when: ansible_service_mgr == 'systemd'
+
 - name: stop and disable systemd-resolved
   service:
     name: systemd-resolved
     state: stopped
     enabled: false
-  when: ansible_service_mgr == 'systemd'
+  when:
+    - ansible_service_mgr == 'systemd'
+    - ansible_facts.services is defined
+    - "'systemd-resolved.service' in ansible_facts.services"
 
 - name: remove systemd-resolved for Ubuntu
   apt:

@@ -1,10 +1,10 @@
 # Ansible Role: wit.unbound
 
-Manage an Unbound DNS resolver on Ubuntu. The role installs Unbound, writes a validated config, and optionally disables systemd-resolved on systemd hosts. You can define local DNS A records via `unbound_local_data`.
+This role manages an Unbound DNS resolver on Ubuntu. The role installs Unbound, writes a validated config, and optionally disables systemd-resolved on systemd hosts. You can define local DNS A records via `unbound_local_data`.
 
 ## Requirements
 
-- Ubuntu host (tested on 22.04+). Molecule scenario uses Docker Ubuntu image.
+- Ubuntu host (tested on 22.04+ and 24.04+). The Molecule scenario uses Docker Ubuntu image.
 - The role uses `unbound-checkconf` to validate config before applying.
 
 ## Key Variables
