@@ -10,6 +10,7 @@
     - bind9-utils
     - dnsutils
     - bash-completion
+    - openssl
     - unbound
   when: ansible_facts['distribution']=="Ubuntu"
 
@@ -47,6 +48,19 @@
     owner: unbound
     group: unbound
     state: directory
+
+- name: ensure base unbound directory exists
+  ansible.builtin.file:
+    path: /etc/unbound
+    state: directory
+    mode: "0755"
+
+- name: ensure unbound remote-control certs exist when enabled
+  ansible.builtin.command:
+    cmd: unbound-control-setup -d /etc/unbound
+  args:
+    creates: /etc/unbound/unbound_server.key
+  when: (unbound_control_enable | default('yes')) | string == 'yes'
 
 - name: create and check unbound configuration file
   ansible.builtin.template:
