@@ -1,26 +1,66 @@
-# Role Name
+# Ansible Role: wit.unbound
 
-A brief description of the role goes here.
+Manage an Unbound DNS resolver on Ubuntu. The role installs Unbound, writes a validated config, and optionally disables systemd-resolved on systemd hosts. You can define local DNS A records via `unbound_local_data`.
 
 ## Requirements
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+- Ubuntu host (tested on 22.04+). Molecule scenario uses Docker Ubuntu image.
+- The role uses `unbound-checkconf` to validate config before applying.
 
-## Role Variables
+## Key Variables
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+Defined in `roles/wit.unbound/defaults/main.yml` and can be overridden in `group_vars/` or `host_vars/`.
 
-## Dependencies
+- `unbound_interface`: IP to listen on (default: `"0.0.0.0"`).
+- `unbound_port`: DNS port (default: `53`).
+- `unbound_local_data`: map of domain ➜ ipv4 definition for local A and PTR records.
+  - Example structure:
+    ```yaml
+    unbound_local_data:
+      host1.home:
+        ipv4_address: 192.168.2.10
+      svc.wit:
+        ipv4_address: 10.0.0.5
+    ```
+- Control interface options (see defaults): `unbound_control_enable`, `unbound_control_interface`, `unbound_control_port`.
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+## Example: Add domains via playbook vars
 
-## Example Playbook
+Group vars (e.g. `group_vars/all.yml`):
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+```yaml
+unbound_interface: "0.0.0.0"
+unbound_port: 53
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+unbound_local_data:
+  unittest.home:
+    ipv4_address: 10.1.2.3
+  nas.home:
+    ipv4_address: 192.168.2.20
+```
+
+Playbook:
+
+```yaml
+---
+- name: Configure Unbound DNS
+  hosts: dns_servers
+  become: true
+  roles:
+    - wit.unbound
+```
+
+After converge, you can test from the host:
+
+```bash
+dig +short @127.0.0.1 unittest.home A
+dig +short @127.0.0.1 nas.home A
+```
+
+## Notes
+
+- On systemd hosts, the role stops/disables `systemd-resolved` when `ansible_service_mgr == 'systemd'`. Ensure `/etc/resolv.conf` points to a valid resolver (e.g. 127.0.0.1) if you intend to use Unbound locally.
+- The template guards `unbound_local_data`; leaving it undefined is allowed.
 
 ## License
 
@@ -28,15 +68,9 @@ BSD
 
 ## Author Information
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+WIT Solutions
 
-# Ansible Role: common
-
-An Ansible role that manages aedar basic configuration settings on Ubuntu based systems.
-https://docs.ansible.com/ansible/latest/user_guide/playbooks_reuse_roles.html
-git://bitbucket.org/witconsult/aedar-semaphore.git
-
-t2todL:
+#t2todL:
 
 - name: Set hostname
   ansible.builtin.hostname:
@@ -62,16 +96,6 @@ t2todL:
 depreciation_warnings: False
 remote_tmp = ~/.ansible/tmp
 local_tmp = ~/.ansible/tmp
-
-### copy ssh key (from main)
-
-### copy ssh id
-
-potentially create root password and allow ssh login as root:
-
-`sudo passwd root sudo sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config sudo systemctl restart ssh`
-
-`ssh-copy-id -i ./.ssh/id_rsa.pub user@server`
 
 ### install python & ansible
 
