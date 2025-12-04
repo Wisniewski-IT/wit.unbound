@@ -86,6 +86,8 @@
     - ansible_service_mgr == 'systemd'
     - ansible_facts.services is defined
     - "'systemd-resolved.service' in ansible_facts.services"
+  failed_when: false
+  ignore_errors: yes
 
 - name: remove systemd-resolved for Ubuntu
   apt:

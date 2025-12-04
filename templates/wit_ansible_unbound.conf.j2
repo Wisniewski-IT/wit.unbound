@@ -16,9 +16,15 @@ server:
     do-udp: {{ unbound_do_udp }}
     do-tcp: {{ unbound_do_tcp }}
 
-### CONFIGURABLE later
+### Access Control
+{% if unbound_access_control is defined and unbound_access_control %}
+{% for acl in unbound_access_control %}
+    access-control: {{ acl }}
+{% endfor %}
+{% else %}
     access-control: 127.0.0.0/8 allow  # (allow queries from the local host)
     access-control: 192.168.2.0/24 allow
+{% endif %}
 
     local-zone: "home" static
     local-zone: "wit" static
