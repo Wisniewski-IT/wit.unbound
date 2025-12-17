@@ -26,8 +26,14 @@ server:
     access-control: 192.168.2.0/24 allow
 {% endif %}
 
+    {% if unbound_local_zones is defined and unbound_local_zones %}
+    {% for zone in unbound_local_zones %}
+    local-zone: "{{ zone }}" static
+    {% endfor %}
+    {% else %}
     local-zone: "home" static
     local-zone: "wit" static
+    {% endif %}
 
     {% if unbound_local_data is defined and unbound_local_data %}
     {% for domain in unbound_local_data -%}
@@ -54,6 +60,15 @@ remote-control:
 
 #    domain-insecure: "router.wit"
 #stub-zone:
+
+{% if unbound_local_zones is defined and unbound_local_zones %}
+# Exclude local zones from forwarding
+{% for zone in unbound_local_zones %}
+forward-zone:
+    name: "{{ zone }}"
+    forward-addr: 127.0.0.1@5355  # Blackhole to prevent forwarding
+{% endfor %}
+{% endif %}
 
 forward-zone:
     name: "."
