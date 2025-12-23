@@ -75,7 +75,7 @@
 
 - name: Gather service facts
   ansible.builtin.service_facts:
-  when: ansible_service_mgr == 'systemd'
+  when: ansible_facts['service_mgr'] == 'systemd'
 
 - name: stop and disable systemd-resolved
   service:
@@ -83,7 +83,7 @@
     state: stopped
     enabled: false
   when:
-    - ansible_service_mgr == 'systemd'
+    - ansible_facts['service_mgr'] == 'systemd'
     - ansible_facts.services is defined
     - "'systemd-resolved.service' in ansible_facts.services"
   failed_when: false
