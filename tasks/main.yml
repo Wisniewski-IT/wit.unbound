@@ -13,17 +13,23 @@
     - openssl
     - unbound
   when: ansible_facts['distribution']=="Ubuntu"
+  tags:
+    - unbound
 
 - name: create group unbound
   ansible.builtin.group:
     name: unbound
     system: yes
+  tags:
+    - unbound
 
 - name: create user unbound
   ansible.builtin.user:
     name: unbound
     group: unbound
     system: yes
+  tags:
+    - unbound
 
 - name: create unbound logging directory
   ansible.builtin.file:
@@ -31,6 +37,8 @@
     owner: unbound
     group: unbound
     state: directory
+  tags:
+    - unbound
 
 - name: create unbound log file
   ansible.builtin.file:
@@ -41,6 +49,8 @@
     state: touch
     modification_time: preserve
     access_time: preserve
+  tags:
+    - unbound
 
 - name: create unbound configuration directory
   ansible.builtin.file:
@@ -48,12 +58,16 @@
     owner: unbound
     group: unbound
     state: directory
+  tags:
+    - unbound
 
 - name: ensure base unbound directory exists
   ansible.builtin.file:
     path: /etc/unbound
     state: directory
     mode: "0755"
+  tags:
+    - unbound
 
 - name: ensure unbound remote-control certs exist when enabled
   ansible.builtin.command:
@@ -61,6 +75,8 @@
   args:
     creates: /etc/unbound/unbound_server.key
   when: (unbound_control_enable | default(true)) | bool
+  tags:
+    - unbound
 
 - name: create and check unbound configuration file
   ansible.builtin.template:
@@ -70,10 +86,14 @@
     owner: unbound
     group: unbound
     mode: "0644"
+  tags:
+    - unbound
 
 - name: Gather service facts
   ansible.builtin.service_facts:
   when: ansible_facts['service_mgr'] == 'systemd'
+  tags:
+    - unbound
 
 - name: stop and disable systemd-resolved
   service:
@@ -86,20 +106,28 @@
     - "'systemd-resolved.service' in ansible_facts.services"
   failed_when: false
   ignore_errors: yes
+  tags:
+    - unbound
 
 - name: remove systemd-resolved for Ubuntu
   apt:
     name: systemd-resolved
     state: absent
   when: ansible_facts['distribution']=="Ubuntu"
+  tags:
+    - unbound
 
 - name: Ensure unbound service is started and enabled
   ansible.builtin.service:
     name: unbound
     state: started
     enabled: true
+  tags:
+    - unbound
 
 - name: Restart unbound to apply configuration changes
   ansible.builtin.service:
     name: unbound
     state: restarted
+  tags:
+    - unbound
